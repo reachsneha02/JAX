@@ -1,9 +1,11 @@
 # JAX Permutations (JIT-Compatible)
+# JAX Permutations (JIT-Compatible)
 
-This folder contains two implementations of a jit-compatible `itertools.permutations` function.
+This repository provides a JAX implementation of an `itertools.permutations` function that is JIT-compatible.
 
-- **`jax_permutations.ipynb`** — a Jupyter notebook
-- **`jax_permutations.py`** — a pure Python module
+- **`jax_permutations.ipynb`** — Jupyter notebook version  
+- **`jax_permutations.py`** — pure Python module version
+
 
 ## Brief Description
 
