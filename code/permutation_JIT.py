@@ -8,6 +8,10 @@ from jax import lax
 def jax_permutations(a: jax.Array):
 
     n = a.shape[0]                                               # Length of input array
+
+    if n == 0:
+        return jnp.empty((1, 0), dtype=a.dtype)                  # Edge case(n = 0):When input array is empty, return one empty permutation
+    
     index = jnp.arange(n, dtype=jnp.int32)                       # Current ordering of elements in array
     cycle  = jnp.arange(n, 0, -1, dtype=jnp.int32)               # Counter to rotate or swap the indices
     state0 = (jnp.int32(n-1), index, cycle, jnp.bool_(False))    # Initial state: i = n-1, swapped flag = false
@@ -78,7 +82,7 @@ def jax_permutations(a: jax.Array):
     return a[out_idx]                                                  # Map index permutations to input array values
 
 def main():
-    x = jnp.array([1, 2, 3])
+    x = jnp.array([1,2,3])
     y = jax_permutations(x)
     print(y)
 
