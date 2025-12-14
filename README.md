@@ -1,6 +1,6 @@
 ## Context
 
-In this repository we will explore how to solve an example problem in the JAX library
+In this repository I explored how to solve an example problem in the JAX library
 using some advanced programming paradigms. It provides a JAX implementation of an `itertools.permutations` function that is JIT-compatible.
 
 - **`jax_permutations.ipynb`** — Jupyter notebook version  
@@ -11,7 +11,7 @@ using some advanced programming paradigms. It provides a JAX implementation of a
 
 - The function computes **all permutations of a sequence of numbers**, matching
   [`itertools.permutations`](https://docs.python.org/3/library/itertools.html#itertools.permutations) with `r=None` from the Python standard library. The goal is to implement this function using the
-JAX library in a jit-compatible manner. What this means is that we want most of the computation to
+JAX library in a jit-compatible manner. What this means is that most of the computation should
 happen in the compiled code, and not in Python during the compilation/tracing process.
 
 - The algorithm is based on index-cycle method in which elements are treated as unique based on their positions, not on their values. It generates permutations in lexicographic order using two helper arrays: 
