@@ -1,43 +1,34 @@
 ## Context
 
-Programming in Catalyst, and more generally in the JAX library used by the Catalyst frontend,
-requires certain programming paradigms that may not typically be encountered in Python programs.
-Thinking about the ways users (have to) use the software we develop is quite important as
-developers. In this task, we will explore how to solve an example problem in the JAX library
-using some more advanced programming paradigms.
+In this repository we will explore how to solve an example problem in the JAX library
+using some advanced programming paradigms. It provides a JAX implementation of an `itertools.permutations` function that is JIT-compatible.
+
+- **`jax_permutations.ipynb`** — Jupyter notebook version  
+- **`jax_permutations.py`** — pure Python module version
 
 
-## Goal
+## Technical Details
 
-The task consists of implementing a function to compute all permutations of a sequence of numbers.
-For our purposes, we use *permutations* as defined by the
-[itertools function](https://docs.python.org/3/library/itertools.html#itertools.permutations)
-from the Python standard library, with `r=None`. The goal is to implement this function using the
+- The function computes **all permutations of a sequence of numbers**, matching
+  [`itertools.permutations`](https://docs.python.org/3/library/itertools.html#itertools.permutations) with `r=None` from the Python standard library. The goal is to implement this function using the
 JAX library in a jit-compatible manner. What this means is that we want most of the computation to
 happen in the compiled code, and not in Python during the compilation/tracing process.
 
+- The algorithm is based on index-cycle method in which elements are treated as unique based on their positions, not on their values. It generates permutations in lexicographic order using two helper arrays: 
+      - Index: tracks the current ordering of positions.
+      - Cycle: acts as counters to determine when to swap or rotate parts of the indices. 
+      At each step, the cycle values are decremented to decide whether to swap two indices or to rotate a suffix. The swap advances the current position to its next choice and a rotation happens when a position has exhausted its choices. This continues until all permutations are produced.
+- The algorithm is a practical variant of **lexicographic permutation generation** 
+  (ref: Knuth, *The Art of Computer Programming*, Vol. 4, Fascicle 2: Generating All Tuples and Permutations).
+- The time and space complexity of the algorithm is O(n·n!) where n is the size of the input array. The implementation produces all n! permutations of an array of length n. 
+**Time Complexity:** The total runtime for generating n! permutations is O(n⋅n!). Explanation: For each permutation of length n, the runtime is O(n). This is because the runtime majorly depends on three things:  updating the index/cycle array in swap operation which is O(1), updating the index/cycle array in rotation operation which is O(n), and writing out the n elements in an output array which costs O(n). Combining these gives O(n) work per permutation, which results in a total runtime of O(n⋅n!). 
+**Space Complexity:** The implementation stores all permutations in an output array of shape (n!,n). Each of the n! rows has length n, so the total storage grows linearly with both the number of permutations and their size. The index and cycle arrays only require O(n) extra space, which is negligible compared to the output. Therefore, the space complexity is O(n⋅n!)
+With JAX, the first call incurs a one-time compile cost while subsequent calls for the same n size reuse the compiled executable and pay only executable time.
 
-## Technical details
+- It has been implemented in **JAX** for **`@jax.jit`** compatibility.
+- The implementation uses **JAX array ops** and **JAX control flow**, so that it can be decorated with `@jax.jit`. 
+- Any **meta-level work** that depends only on **static shapes** is done in Python, while **all algorithmic computation** runs inside the compiled program.
 
-Requirements:
-- The function should generally be written using functions from the JAX library acting on JAX
-  arrays, but for computation that happens at compile time (such as shape calculations and Python
-  datatype manipulations) other libraries can also be used.
-- The function must be runnable when decorated with `jax.jit`.
-- Generally, if loops are used to perform computation they must be included in the compiled program.
-  Python control flow can be used in the meta-program executed in Python, but shouldn't perform any
-  of the algorithmic computation.
-
-Some resources that should be helpful are listed below, but generally everything in the JAX
-documentation or even the Catalyst docs may be helpful in solving this task:
-- https://docs.jax.dev/en/latest/notebooks/thinking_in_jax.html
-- https://docs.jax.dev/en/latest/notebooks/Common_Gotchas_in_JAX.html
-- https://docs.jax.dev/en/latest/jit-compilation.html
-- https://docs.jax.dev/en/latest/control-flow.html
-- https://docs.jax.dev/en/latest/jax.numpy.html
-
-Hint: Keep the distinction between static computation in the Python meta-program and compiled
-      computation in mind.
 
 
 ## Example
